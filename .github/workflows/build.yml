@@ -61,13 +61,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # GitHub does not expose repository secrets to fork or Dependabot pull
-  # requests. Trusted runs build the complete internal product; untrusted
-  # pull requests retain the public fallback without exposing the SSH key.
-  AETHERKIRI_WITH_INTERNAL: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
-  # Forward the checkout decision to build.sh so a stale or partial package
-  # checkout cannot accidentally enable private extensions in public builds.
-  AETHERKIRI_ENABLE_INTERNAL: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
+  # This public fork has no upstream private-submodule deploy keys. Build
+  # against public runtimes only; do not attempt private checkout on push.
+  AETHERKIRI_WITH_INTERNAL: 'false'
+  AETHERKIRI_ENABLE_INTERNAL: 'OFF'
+  AETHERKIRI_ENABLE_WA2: 'OFF'
   # Only main publishes shared caches. Branches, PRs and release tags restore
   # main's snapshots without uploading copies scoped to their own ref.
   AETHERKIRI_VCPKG_CACHE_WRITE: ${{ github.ref == 'refs/heads/main' && github.actor != 'dependabot[bot]' }}
