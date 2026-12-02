@@ -13876,14 +13876,13 @@ func _beta_access_enforcement_enabled(platform_name: String = "") -> bool:
     return AppAccessPolicy.beta_access_enforced(effective_platform, OS.is_debug_build())
 
 func _complete_runtime_beta_check() -> void:
+    # Runtime launch is unrestricted in this fork. Treat any legacy pending
+    # beta check as complete without requiring a Coffee or secret unlock.
     iap_pending_beta_check_id = 0
     if iap_pending_beta_game.is_empty():
         return
     var pending_game: Dictionary = iap_pending_beta_game.duplicate(true)
     iap_pending_beta_game.clear()
-    if not bool(iap_coffee_state.get("entitled", false)) and not _secret_coffee_active():
-        _deny_runtime_beta_launch()
-        return
     selected_game = pending_game
     _start_selected_game_after_entitlements()
 
