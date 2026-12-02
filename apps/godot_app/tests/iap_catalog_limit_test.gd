@@ -61,7 +61,7 @@ func _initialize() -> void:
         _expect(not ACCESS_POLICY.catalog_limit_enabled(platform_name, false, false))
         _expect(not ACCESS_POLICY.catalog_limit_enabled(platform_name, true, false))
         _expect(not ACCESS_POLICY.catalog_limit_enabled(platform_name, false, true))
-        _expect(ACCESS_POLICY.beta_access_enforced(platform_name, false))
+        _expect(not ACCESS_POLICY.beta_access_enforced(platform_name, false))
         _expect(not ACCESS_POLICY.beta_access_enforced(platform_name, true))
         _expect(not ACCESS_POLICY.coffee_sponsorship_available(platform_name))
     var app = MAIN_SCRIPT.new()
@@ -95,7 +95,7 @@ func _initialize() -> void:
     _expect(app.iap_pending_launch.is_empty())
     _expect(not app.modal_layer.visible)
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_ONSCRIPTER))
-    _expect(app._runtime_requires_beta_access(app.RUNTIME_MINORI))
+    _expect(not app._runtime_requires_beta_access(app.RUNTIME_MINORI))
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_ADVHD))
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_YURIS))
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_SOFTPAL))
@@ -106,8 +106,8 @@ func _initialize() -> void:
     _expect(not app._runtime_requires_beta_access("rfvp"))
     _expect(not app._beta_access_enforcement_enabled("Android"))
     _expect(not app._beta_access_enforcement_enabled("Linux"))
-    _expect(app._beta_access_enforcement_enabled("iOS") == (not OS.is_debug_build()))
-    _expect(app._beta_access_enforcement_enabled("macOS") == (not OS.is_debug_build()))
+    _expect(not app._beta_access_enforcement_enabled("iOS"))
+    _expect(not app._beta_access_enforcement_enabled("macOS"))
     _expect(app._coffee_sponsorship_available("Android"))
     _expect(app._coffee_sponsorship_available("Linux"))
     _expect(not app._coffee_sponsorship_available("iOS"))
@@ -143,9 +143,7 @@ func _initialize() -> void:
     quit(1 if failures else 0)
 
 func _check_runtime_launch_access() -> void:
-    # Force the Apple Release policy even when running with the debug editor.
-    # Only Minori performs the coffee entitlement round trip. KiriKiri and its
-    # WHITE ALBUM2 provider both launch without a coffee transaction.
+    # No runtime launch requires a Coffee entitlement in this fork.
     for runtime_kind in ["softpal", "minori", "kirikiri", "wa2", "advhd", "yuris"]:
         for enforce in [true, false]:
             for entitled in [true, false]:
@@ -158,27 +156,17 @@ func _check_runtime_launch_access() -> void:
                 app.enforce_beta_access = enforce
                 app.iap_coffee_state = {"entitled": entitled}
                 app._start_selected_game_after_iap()
-                if enforce and runtime_kind == "minori":
-                    _expect(coffee_player.requested_products == ["com.aether.coffee"])
-                    _expect(not app.launched)
-                    _expect(app.iap_pending_beta_check_id > 0)
-                    _expect(not app.iap_pending_beta_game.is_empty())
-                    app._complete_runtime_beta_check()
-                    _expect(app.launched == entitled)
-                    _expect(app.denied == (not entitled))
-                    _expect(app.iap_pending_beta_game.is_empty())
-                else:
-                    _expect(coffee_player.requested_products.is_empty())
-                    _expect(app.launched)
-                    _expect(not app.denied)
-                    _expect(app.iap_pending_beta_check_id == 0)
-                    _expect(app.iap_pending_beta_game.is_empty())
+                _expect(coffee_player.requested_products.is_empty())
+                _expect(app.launched)
+                _expect(not app.denied)
+                _expect(app.iap_pending_beta_check_id == 0)
+                _expect(app.iap_pending_beta_game.is_empty())
                 app.player = null
                 app.ui_motion.free()
                 app.free()
 
-    # A missing StoreKit bridge must not block a released runtime either.
-    for runtime_kind in ["softpal", "kirikiri", "advhd", "yuris"]:
+    # Missing StoreKit must not block any runtime.
+    for runtime_kind in ["softpal", "minori", "kirikiri", "advhd", "yuris"]:
         var app = RuntimeAccessApp.new()
         app.player = RefCounted.new()
         app.runtime_kind = runtime_kind
