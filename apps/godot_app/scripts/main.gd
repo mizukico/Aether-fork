@@ -13876,9 +13876,8 @@ func _start_selected_game_after_iap() -> void:
         _deny_runtime_beta_launch()
 
 func _runtime_requires_beta_access(runtime_kind: String) -> bool:
-    # This fork allows Minori to run in sideloaded distribution builds.
-    # Keep StoreKit support intact for other in-app purchase features, but do
-    # not make Minori startup depend on an App Store Coffee entitlement.
+    # This fork does not require Coffee entitlements for any runtime.
+    # Keep StoreKit support intact for other in-app purchase features.
     return false
 
 func _beta_access_enforcement_enabled(platform_name: String = "") -> bool:
