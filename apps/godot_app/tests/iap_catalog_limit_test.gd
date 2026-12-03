@@ -100,6 +100,7 @@ func _initialize() -> void:
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_YURIS))
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_SOFTPAL))
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_KIRIKIRI))
+    _expect(not app._runtime_requires_beta_access(app.RUNTIME_KAGUYA))
     # CatSystem2 is a released runtime and must not enter the coffee-only
     # entitlement path.
     _expect(not app._runtime_requires_beta_access(app.RUNTIME_CATSYSTEM2))
