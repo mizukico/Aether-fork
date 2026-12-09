@@ -125,8 +125,6 @@ public:
 
     void report_open_result(int32_t code) { open_result_.store(code); }
 
-    static ZControlHost *g_instance;
-
 private:
     void TryInstallOverlay() {
 #if defined(__APPLE__) && TARGET_OS_IPHONE
