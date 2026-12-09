@@ -412,6 +412,7 @@ jobs:
           fi
 
       - name: Free completed iOS Release intermediates
+        if: env.PACKAGE_IPA != 'false'
         run: |
           python3 -m unittest discover -s tests/python -p test_apple_build_cleanup.py -v
           python3 .github/scripts/clean-apple-build-intermediates.py ios-release
