@@ -2,14 +2,16 @@
 
 // The only contract between this Swift control layer and the host application.
 //
-// The Godot side (engine bridge) implements these five functions; this module ships a weak fallback for each, so the
-// overlay builds and runs without Godot (every call then answers "not implemented" and the UI says so in one line).
+// The Godot side (engine bridge) implements these functions; this module ships a weak fallback for each, so the overlay
+// builds and runs without Godot (every call then answers "not implemented" and the UI says so in one line).
 //
 // Ownership: the overlay is Swift/UIKit; this header is how it asks Aether to do the things only Aether can do.
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+// MARK: - Shell
 
 /// Hangs the control overlay above the Godot view. 0 = installed.
 int aether_host_install_overlay(void);
@@ -26,34 +28,28 @@ int aether_host_open_virtual_controls(void);
 /// 1 = Aether has a modifier profile for the running game (xsystem4 / xsystem35), 0 = it has none.
 int aether_host_modifier_available(void);
 
-/// Leaves the game and returns to the library. 0 = the request was queued.
-int aether_host_exit_game(void);
+// MARK: - Input
 
-/// Holds (1) / releases (0) the runtime's skip key (Ctrl). 0 = ok.
-int aether_host_fast_forward(int on);
-
-/// 1 while the skip key is held.
-int aether_host_fast_forward_state(void);
-
-/// Sends one key with a Windows VK code (`ZControl` speaks VK_*). 0 = queued,
-/// -2 = the game cannot take input right now, -1 = not ready.
+/// A virtual key by its PC code (27 = Esc). pressed: 1 down, 0 up.
 int aether_host_send_key(int vk, int pressed);
 
-/// Presses / releases a mouse button at the virtual cursor. 0 = left, 1 = right.
+/// A mouse button by index (0 left, 1 right). pressed: 1 down, 0 up.
 int aether_host_send_mouse_button(int button, int pressed);
 
-/// Moves the virtual cursor by a relative delta in viewport points.
+/// Moves the host's pointer by a relative delta, in canvas pixels.
 int aether_host_send_mouse_move(int dx, int dy);
 
-/// One wheel notch: +1 up, -1 down (the value Aether's own pad emits).
+/// A wheel delta: +120 one notch up, -120 one notch down.
 int aether_host_send_mouse_wheel(int delta);
 
-/// Enters (1) / leaves (0) cursor mode. Entering re-centres the virtual cursor.
+/// Tells the host the overlay drives the pointer. 0 = ok.
 int aether_host_set_cursor_mode(int on);
 
-/// The virtual cursor in viewport points, so the overlay can draw its own
-/// cursor where the game will receive the click. Read-only; optional.
-int aether_host_cursor_position(int *out_x, int *out_y);
+/// Ends the game session. 0 = ok.
+int aether_host_exit_game(void);
+
+/// The fast-forward latch: 1 on, 0 off. What it does is the host's call (Aether holds Ctrl). 0 = ok.
+int aether_host_fast_forward(int on);
 
 #ifdef __cplusplus
 }

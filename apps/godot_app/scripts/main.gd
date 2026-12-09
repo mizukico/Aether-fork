@@ -20293,17 +20293,28 @@ func _zcontrol_input_button(button: int, pressed: bool) -> void:
     _on_game_virtual_pointer_button(pressed, button, 0, _zcontrol_cursor_point())
     _zcontrol_input_log("button", "[zcontrol] input op=mouse_button button=%d pressed=%d code=0" % [button, int(pressed)])
 
+# The overlay speaks device pixels (`ZControl.canvas()` is bounds x UIScreen.scale),
+# this side speaks viewport units. Aether's own UI scaling uses the same pair, so
+# the ratio is the screen scale times the content scale factor.
+func _zcontrol_move_factor() -> float:
+    var screen := DisplayServer.window_get_current_screen()
+    var scale := maxf(1.0, DisplayServer.screen_get_scale(screen))
+    var content := maxf(0.01, get_window().content_scale_factor)
+    return scale * content
+
 func _zcontrol_input_move(dx: int, dy: int) -> void:
     if not _can_forward_game_input():
         _zcontrol_input_log("move", "[zcontrol] input rejected reason=not-forwardable op=mouse_move dx=%d dy=%d" % [dx, dy])
         return
+    var factor := _zcontrol_move_factor()
+    var delta := Vector2(float(dx), float(dy)) / factor
     var limit := get_viewport_rect().size
-    var next := _zcontrol_cursor_point() + Vector2(dx, dy)
+    var next := _zcontrol_cursor_point() + delta
     zcontrol_cursor = Vector2(clampf(next.x, 0.0, limit.x), clampf(next.y, 0.0, limit.y))
     _zcontrol_push_cursor()
-    _on_game_virtual_pointer_move(zcontrol_cursor, Vector2(dx, dy))
-    _zcontrol_input_log("move", "[zcontrol] input op=mouse_move dx=%d dy=%d at=(%d,%d) code=0"
-        % [dx, dy, int(zcontrol_cursor.x), int(zcontrol_cursor.y)])
+    _on_game_virtual_pointer_move(zcontrol_cursor, delta)
+    _zcontrol_input_log("move", "[zcontrol] input op=mouse_move dx=%d dy=%d factor=%.2f at=(%d,%d) code=0"
+        % [dx, dy, factor, int(zcontrol_cursor.x), int(zcontrol_cursor.y)])
 
 func _zcontrol_input_wheel(delta: int) -> void:
     if not _can_forward_game_input():
@@ -20313,8 +20324,9 @@ func _zcontrol_input_wheel(delta: int) -> void:
     _zcontrol_input_log("wheel", "[zcontrol] input op=wheel delta=%d code=0" % delta)
 
 func _zcontrol_cursor_mode(on: bool) -> void:
+    var became_active := on and not zcontrol_cursor_mode
     zcontrol_cursor_mode = on
-    if on:
+    if became_active:
         zcontrol_cursor = get_viewport_rect().size * 0.5
         zcontrol_cursor_ready = true
         _zcontrol_push_cursor()

@@ -1,8 +1,7 @@
 import Foundation
 
-/// Everything the control layer may ask of its host — four capabilities, because Aether runs the game itself: it owns
-/// input, its own modifier (斗神都市3 has a full profile in `xsystem_modifiers.json`) and its own virtual controls. This
-/// layer only brings the shell, so it never sends a key, a click or a wheel notch, and it never reads game memory.
+/// Everything the control layer may ask of its host: the shell's presentation hooks, the two pages Aether brings itself,
+/// and the input surface the overlay drives. Nothing here knows how the game is implemented.
 protocol ZEngineHost: AnyObject {
     /// Freeze (`true`) or resume (`false`) the presentation of new frames. The game keeps simulating and its audio keeps
     /// playing; only the picture stops changing, so the live glass is not recomposited against a new frame every tick.
@@ -17,6 +16,29 @@ protocol ZEngineHost: AnyObject {
 
     /// Read-only: lets the modifier entry be greyed out before the tap instead of only after it.
     func isModifierAvailable() -> Bool
+
+    // MARK: - Input
+
+    /// A virtual key by its PC code (27 = Esc), pressed or released.
+    func sendKey(_ vk: Int32, pressed: Bool) -> Int32
+
+    /// A mouse button by index (0 left, 1 right), pressed or released at the host's pointer.
+    func sendMouseButton(_ button: Int32, pressed: Bool) -> Int32
+
+    /// Moves the host's pointer by a relative delta, in canvas pixels.
+    func sendMouseMove(_ dx: Int32, _ dy: Int32) -> Int32
+
+    /// A wheel delta: +120 is one notch up, -120 one notch down.
+    func sendMouseWheel(_ delta: Int32) -> Int32
+
+    /// Tells the host the overlay is driving the pointer (its own cursor / virtual controls may step aside).
+    func setCursorMode(_ on: Bool) -> Int32
+
+    /// Ends the game session.
+    func exitGame() -> Int32
+
+    /// The host's fast-forward latch. It decides what "on" means (Aether holds Ctrl); `true`/`false` is the state we ask for.
+    func fastForward(_ on: Bool) -> Int32
 }
 
 /// Where the module finds its host. Unset means the stub, which is how the demo and the static checks run.
@@ -51,4 +73,12 @@ final class ZEngineHostStub: ZEngineHost {
     func openHostModifier() -> Int32 { unsupported("openHostModifier") }
     func openHostVirtualControls() -> Int32 { unsupported("openHostVirtualControls") }
     func isModifierAvailable() -> Bool { unsupported("isModifierAvailable") == 0 }
+
+    func sendKey(_ vk: Int32, pressed: Bool) -> Int32 { unsupported("sendKey") }
+    func sendMouseButton(_ button: Int32, pressed: Bool) -> Int32 { unsupported("sendMouseButton") }
+    func sendMouseMove(_ dx: Int32, _ dy: Int32) -> Int32 { unsupported("sendMouseMove") }
+    func sendMouseWheel(_ delta: Int32) -> Int32 { unsupported("sendMouseWheel") }
+    func setCursorMode(_ on: Bool) -> Int32 { unsupported(on ? "setCursorMode(1)" : "setCursorMode(0)") }
+    func exitGame() -> Int32 { unsupported("exitGame") }
+    func fastForward(_ on: Bool) -> Int32 { unsupported(on ? "fastForward(1)" : "fastForward(0)") }
 }

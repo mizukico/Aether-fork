@@ -187,6 +187,102 @@ enum ZForm: String {
     case floating = "floating"
 }
 
+// MARK: - The key table (data: a new key is one line)
+
+enum ZPadPage {
+    case keys, text
+}
+
+enum ZInput {
+    case key(Int32)
+    case shifted(Int32)
+    case mouse(Int32)
+    case wheel(Int32)
+}
+
+struct ZKeySpec {
+    let id: String
+    let title: String
+    let input: ZInput
+    let hold: Bool
+    let page: ZPadPage
+}
+
+enum ZKeys {
+    static let all: [ZKeySpec] = [
+        ZKeySpec(id: "esc", title: "ESC", input: .key(27), hold: false, page: .keys),
+        ZKeySpec(id: "ctrl", title: "Ctrl", input: .key(17), hold: true, page: .keys),
+        ZKeySpec(id: "enter", title: "Enter", input: .key(13), hold: false, page: .keys),
+        ZKeySpec(id: "space", title: "Space", input: .key(32), hold: false, page: .keys),
+        ZKeySpec(id: "tab", title: "Tab", input: .key(9), hold: false, page: .keys),
+        ZKeySpec(id: "up", title: "↑", input: .key(38), hold: true, page: .keys),
+        ZKeySpec(id: "down", title: "↓", input: .key(40), hold: true, page: .keys),
+        ZKeySpec(id: "left", title: "←", input: .key(37), hold: true, page: .keys),
+        ZKeySpec(id: "right", title: "→", input: .key(39), hold: true, page: .keys),
+        ZKeySpec(id: "page-up", title: "PgUp", input: .key(33), hold: false, page: .keys),
+        ZKeySpec(id: "page-down", title: "PgDn", input: .key(34), hold: false, page: .keys),
+        ZKeySpec(id: "f1", title: "F1", input: .key(112), hold: false, page: .keys),
+        ZKeySpec(id: "f2", title: "F2", input: .key(113), hold: false, page: .keys),
+        ZKeySpec(id: "f3", title: "F3", input: .key(114), hold: false, page: .keys),
+        ZKeySpec(id: "f4", title: "F4", input: .key(115), hold: false, page: .keys),
+        ZKeySpec(id: "f5", title: "F5", input: .key(116), hold: false, page: .keys),
+        ZKeySpec(id: "f6", title: "F6", input: .key(117), hold: false, page: .keys),
+        ZKeySpec(id: "f7", title: "F7", input: .key(118), hold: false, page: .keys),
+        ZKeySpec(id: "f8", title: "F8", input: .key(119), hold: false, page: .keys),
+        ZKeySpec(id: "f9", title: "F9", input: .key(120), hold: false, page: .keys),
+        ZKeySpec(id: "f10", title: "F10", input: .key(121), hold: false, page: .keys),
+        ZKeySpec(id: "f11", title: "F11", input: .key(122), hold: false, page: .keys),
+        ZKeySpec(id: "f12", title: "F12", input: .key(123), hold: false, page: .keys),
+
+        ZKeySpec(id: "a", title: "a", input: .key(65), hold: false, page: .text),
+        ZKeySpec(id: "b", title: "b", input: .key(66), hold: false, page: .text),
+        ZKeySpec(id: "c", title: "c", input: .key(67), hold: false, page: .text),
+        ZKeySpec(id: "d", title: "d", input: .key(68), hold: false, page: .text),
+        ZKeySpec(id: "e", title: "e", input: .key(69), hold: false, page: .text),
+        ZKeySpec(id: "f", title: "f", input: .key(70), hold: false, page: .text),
+        ZKeySpec(id: "g", title: "g", input: .key(71), hold: false, page: .text),
+        ZKeySpec(id: "h", title: "h", input: .key(72), hold: false, page: .text),
+        ZKeySpec(id: "i", title: "i", input: .key(73), hold: false, page: .text),
+        ZKeySpec(id: "j", title: "j", input: .key(74), hold: false, page: .text),
+        ZKeySpec(id: "k", title: "k", input: .key(75), hold: false, page: .text),
+        ZKeySpec(id: "l", title: "l", input: .key(76), hold: false, page: .text),
+        ZKeySpec(id: "m", title: "m", input: .key(77), hold: false, page: .text),
+        ZKeySpec(id: "n", title: "n", input: .key(78), hold: false, page: .text),
+        ZKeySpec(id: "o", title: "o", input: .key(79), hold: false, page: .text),
+        ZKeySpec(id: "p", title: "p", input: .key(80), hold: false, page: .text),
+        ZKeySpec(id: "q", title: "q", input: .key(81), hold: false, page: .text),
+        ZKeySpec(id: "r", title: "r", input: .key(82), hold: false, page: .text),
+        ZKeySpec(id: "s", title: "s", input: .key(83), hold: false, page: .text),
+        ZKeySpec(id: "t", title: "t", input: .key(84), hold: false, page: .text),
+        ZKeySpec(id: "u", title: "u", input: .key(85), hold: false, page: .text),
+        ZKeySpec(id: "v", title: "v", input: .key(86), hold: false, page: .text),
+        ZKeySpec(id: "w", title: "w", input: .key(87), hold: false, page: .text),
+        ZKeySpec(id: "x", title: "x", input: .key(88), hold: false, page: .text),
+        ZKeySpec(id: "y", title: "y", input: .key(89), hold: false, page: .text),
+        ZKeySpec(id: "z", title: "z", input: .key(90), hold: false, page: .text),
+        ZKeySpec(id: "0", title: "0", input: .key(48), hold: false, page: .text),
+        ZKeySpec(id: "1", title: "1", input: .key(49), hold: false, page: .text),
+        ZKeySpec(id: "2", title: "2", input: .key(50), hold: false, page: .text),
+        ZKeySpec(id: "3", title: "3", input: .key(51), hold: false, page: .text),
+        ZKeySpec(id: "4", title: "4", input: .key(52), hold: false, page: .text),
+        ZKeySpec(id: "5", title: "5", input: .key(53), hold: false, page: .text),
+        ZKeySpec(id: "6", title: "6", input: .key(54), hold: false, page: .text),
+        ZKeySpec(id: "7", title: "7", input: .key(55), hold: false, page: .text),
+        ZKeySpec(id: "8", title: "8", input: .key(56), hold: false, page: .text),
+        ZKeySpec(id: "9", title: "9", input: .key(57), hold: false, page: .text),
+        ZKeySpec(id: "period", title: ".", input: .key(190), hold: false, page: .text),
+        ZKeySpec(id: "minus", title: "-", input: .key(189), hold: false, page: .text),
+        ZKeySpec(id: "underscore", title: "_", input: .shifted(189), hold: false, page: .text),
+        ZKeySpec(id: "at", title: "@", input: .shifted(50), hold: false, page: .text),
+        ZKeySpec(id: "backspace", title: "⌫", input: .key(8), hold: false, page: .text),
+        ZKeySpec(id: "text-enter", title: "Return", input: .key(13), hold: false, page: .text),
+        ZKeySpec(id: "text-space", title: "Space", input: .key(32), hold: false, page: .text)
+    ]
+
+    static func page(_ page: ZPadPage) -> [ZKeySpec] { all.filter { $0.page == page } }
+    static func find(_ id: String) -> ZKeySpec? { all.first { $0.id == id } }
+}
+
 /// The mouse mode surface. It handles touches itself instead of relying on recognisers: a tap recogniser here shared a
 /// view with the drag and long-press recognisers, and whichever began first could cancel the others, which is why a
 /// single click never reached the engine (#W1161 1). Every click is logged with its down/up timing, travel and tap count.
@@ -604,6 +700,8 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
     private var wheelAccumulator: CGFloat = 0
 
     private var controlsHidden = false
+    /// The host's fast-forward latch, as last reported by `fastForward(_:)`.
+    private var skipEnabled = false
     private var restoreSwipe: UISwipeGestureRecognizer?
 
     private var formKey: String { "zcontrol.form" }
@@ -617,11 +715,15 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
         backgroundColor = .clear
         isMultipleTouchEnabled = true
-        // Mouse mode is gone with the engine input: the host owns the pointer, so a stored flag from an older install
-        // must never leave a full-screen mouse layer behind. The flag is read for the log only.
+        // A real game restores the mouse mode its player left on. The self-test must not: its mock game keeps one fixed
+        // id across every launch of one acceptance run, so a case that turned mouse mode on left a full-screen mouse
+        // layer behind and the next case's blank tap became a synthesised click instead of reaching the game
+        // (#passthrough 0->0). The state is still written, it is only never restored under -ZControlSelfTest.
+        let selfTesting = ProcessInfo.processInfo.arguments.contains("-ZControlSelfTest")
         let storedMouseMode = UserDefaults.standard.bool(forKey: mouseKey)
-        mouseMode = false
-        NSLog("[ZControl] mouse mode restore=off stored=%@", storedMouseMode ? "on" : "off")
+        mouseMode = !selfTesting && storedMouseMode
+        NSLog("[ZControl] mouse mode restore=%@ selftest=%@ stored=%@",
+              mouseMode ? "on" : "off", selfTesting ? "yes" : "no", storedMouseMode ? "on" : "off")
         ZControlSpec.scale = ZControlMetrics.scale(forScreenWidth:
             host.view.window?.bounds.width ?? UIScreen.main.bounds.width)
         // Nothing is built here: the first landscape layout builds the chrome exactly once (see rebuildChrome).
@@ -782,6 +884,8 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         NSLog("[ZControl] sideButtons count=%d last=%@ form=%@",
               sideButtons.count, sideButtons.last?.accessibilityIdentifier ?? "none",
               form == .sideBar ? "sidebar" : "floating")
+        // A chrome rebuild must not lose the latch's colour: the skip state lives in the overlay, not on the button.
+        updateSkipButton()
     }
 
     private func addColumn(_ specs: [(id: String, symbol: String, title: String)], to stack: UIStackView) {
@@ -1777,9 +1881,9 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
             layoutExpanded()
         case "gamepad":
             presentGamepadSettings()
-        case "exit": unavailable("Exit game")
-        case "session": unavailable("Session log")
-        case "fast-forward", "auto": unavailable("Fast-forward")
+        case "exit": askExit()
+        case "session": sessionLog()
+        case "fast-forward", "auto": toggleSkip()
         case "right-click": rightClick()
         case "control-menu": openPanel()
         case "game-settings": presentGamepadSettings()
@@ -1794,20 +1898,16 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
 
     // MARK: - Controls the host owns
 
-    /// A control whose engine side this module no longer has: Aether owns input, the screenshots, the fast-forward latch
-    /// and the app's life cycle. The button keeps its slot and its icon (the approved layout), is dimmed at build time
-    /// (see `unavailableControls`) and says so when tapped, so no control is ever silent.
+    /// A control the host contract has no function for. The button keeps its slot and its icon (the approved layout), is
+    /// dimmed at build time (see `unavailableControls`) and says so when tapped, so no control is ever silent.
     private func unavailable(_ what: String) {
         NSLog("[ZControl] unsupported control=%@", what)
         showNotice(HubLanguage.text("This engine does not support this control"))
     }
 
-    /// The ids of the controls the host cannot serve. One table, so the dimming and the tap handlers cannot drift apart.
-    static let unavailableControls: Set<String> = Set([
-        "keyboard", "advance", "cancel", "left-click", "game-menu", "esc", "enter", "space", "tab",
-        "page-up", "page-down", "up", "down", "left", "right", "screenshot", "title", "mouse", "speed",
-        "exit", "session", "fast-forward", "auto", "right-click"
-    ] + (1...12).map { "f\($0)" })
+    /// The ids the host truly cannot serve. Everything else is live: the input surface came back with W2071, and the only
+    /// gaps left are the two features the host contract has no function for (a screenshot, and a return to the title).
+    static let unavailableControls: Set<String> = ["screenshot", "title"]
 
     /// Dims a control that cannot do anything, so its state is visible before the tap and not only after it.
     private func markUnavailable(_ button: UIButton, id: String) {
@@ -1920,7 +2020,7 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
     @objc private func menuRowTapped(_ sender: UIButton) {
         closeMenu()
         switch sender.accessibilityIdentifier {
-        case "game-menu": unavailable("Game menu")
+        case "game-menu": tapKey(27)
         case "hide": hideControls()
         case "move-left": placement = ZPlacement(edge: .left, offset: placement.offset); layoutBar(); layoutExpanded()
         case "move-top": placement = ZPlacement(edge: .top, offset: placement.offset); layoutBar(); layoutExpanded()
@@ -2324,38 +2424,104 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
 
     @objc private func panelButtonTapped(_ sender: UIButton) {
         switch sender.accessibilityIdentifier {
-        case "keyboard": unavailable("Keyboard")
-        case "advance", "left-click": unavailable("Left click")
-        case "cancel": unavailable("Right click")
-        case "game-menu": unavailable("Game menu")
-        case "esc": unavailable("Escape")
-        case "enter": unavailable("Enter")
-        case "space": unavailable("Space")
-        case "tab": unavailable("Tab")
-        case "page-up": unavailable("Page up")
-        case "page-down": unavailable("Page down")
-        case "up", "down", "left", "right": unavailable("Direction keys")
+        case "keyboard": toggleSystemKeyboard()
+        case "advance": leftClick()
+        case "cancel": rightClick()
+        case "left-click": leftClick()
+        case "game-menu", "esc": tapKey(27)
+        case "enter": tapKey(13)
+        case "space": tapKey(32)
+        case "tab": tapKey(9)
+        case "page-up": tapKey(33)
+        case "page-down": tapKey(34)
+        case "up", "down", "left", "right":
+            holdKey(sender.accessibilityIdentifier ?? "")
         case "screenshot": unavailable("Screenshot")
         case "modifier": presentModifier()
         case "settings": presentGamepadSettings()
         case "title": unavailable("Return to title")
-        case "mouse": unavailable("Mouse mode")
-        case "speed": unavailable("Cursor speed")
+        case "mouse": toggleMouseMode()
+        case "speed": cycleSpeed()
         case "export-logs": exportLogs()
         case "guide": openGuide()
         case "gamepad": presentGamepadSettings()
         default:
             if let id = sender.accessibilityIdentifier, id.hasPrefix("f"), let number = Int(id.dropFirst()),
                (1...12).contains(number) {
-                unavailable("F\(number)")
+                tapKey(Int32(111 + number))
             }
         }
     }
 
-    /// The two click helpers the mouse surface still calls; the host owns the pointer, so they only report it.
-    private func leftClick() { unavailable("Left click") }
+    private func holdKey(_ id: String) {
+        let codes: [String: Int32] = ["up": 38, "down": 40, "left": 37, "right": 39]
+        guard let code = codes[id] else { return }
+        _ = ZHost.engine.sendKey(code, pressed: true)
+        _ = ZHost.engine.sendKey(code, pressed: false)
+    }
 
-    private func rightClick() { unavailable("Right click") }
+    private func tapKey(_ code: Int32) {
+        _ = ZHost.engine.sendKey(code, pressed: true)
+        _ = ZHost.engine.sendKey(code, pressed: false)
+    }
+
+    /// ONS reads the mouse as a *state* and derives down/up by diffing consecutive engine ticks, so a press and a release
+    /// in the same runloop produce no click at all (#W1173). The press goes now, the release a few ticks later.
+    private func synthesizeClick(button: Int32, label: String) {
+        let (x, y) = cursorPixels()
+        NSLog("[ZControl] input click before btn=%d xy=(%d,%d) believed=%d", button, x, y, believedButton)
+        _ = ZHost.engine.sendMouseButton(button, pressed: true)
+        believedButton = button
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            _ = ZHost.engine.sendMouseButton(button, pressed: false)
+            NSLog("[ZControl] input click release btn=%d", button)
+        }
+        NSLog("[ZControl] mouse click engine xy=(%d,%d) button=%d label=%@", x, y, button, label)
+    }
+
+    private func leftClick() { synthesizeClick(button: 0, label: "left") }
+
+    private func rightClick() { synthesizeClick(button: 1, label: "right") }
+
+    /// "Open session log": the game's own backlog, reached by scrolling up over the play area. The pointer has to sit in
+    /// the middle first — without that the engine ignores the wheel, which is why this button looked dead (#W1165 2).
+    /// The host's move is relative, so the pointer is parked in the top-left corner and then walked to the middle.
+    private func sessionLog() {
+        let size = canvas()
+        let x = Int32(size.width / 2)
+        let y = Int32(size.height / 2)
+        NSLog("[ZControl] input move to centre xy=(%d,%d) believed=%d", x, y, believedButton)
+        _ = ZHost.engine.sendMouseMove(-Int32(size.width), -Int32(size.height))
+        _ = ZHost.engine.sendMouseMove(x, y)
+        // Wheel UP (+120), six notches: the backlog is bound to the wheel-up action in AGE, and the engine maps delta > 0
+        // to WheelKeyUpAction.
+        for _ in 0..<6 { _ = ZHost.engine.sendMouseWheel(120) }
+        UIAccessibility.post(notification: .announcement, argument: HubLanguage.text("Session log"))
+        NSLog("[ZControl] session log wheel sign=up steps=6 x=%d y=%d", x, y)
+    }
+
+    /// The host's fast-forward latch: tapped it flips, and its new state drives the button's colour.
+    static let skipOnTint = UIColor(red: 63.0 / 255, green: 81.0 / 255, blue: 181.0 / 255, alpha: 1)
+
+    private func toggleSkip() {
+        let next = !skipEnabled
+        let code = ZHost.engine.fastForward(next)
+        guard code >= 0 else {
+            NSLog("[ZControl] fast-forward failed code=%d", code)
+            showNotice(HubLanguage.text("This engine does not support this control"))
+            return
+        }
+        skipEnabled = next
+        updateSkipButton()
+        NSLog("[ZControl] skip on=%@ icon=%@ tint=%@", skipEnabled ? "yes" : "no",
+              ZControlMetrics.icons["fast-forward"] ?? "figure.run", skipEnabled ? "blue" : "ink")
+    }
+
+    private func updateSkipButton() {
+        for button in sideButtons where (button as? ZHitButton)?.actionID == "fast-forward" {
+            button.tintColor = skipEnabled ? ZControlOverlay.skipOnTint : ZGlass.ink
+        }
+    }
 
     // MARK: - The entries that must stay (modifier, settings, exit)
 
@@ -2598,8 +2764,18 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         NSLog("[ZControl] export logs %@", url.lastPathComponent)
     }
 
-    /// The host owns the app: our overlay cannot end Aether's game, so the button says exactly that.
-    private func askExit() { unavailable("Exit game") }
+    private func askExit() {
+        guard let host else { return }
+        let alert = UIAlertController(title: HubLanguage.text("Exit game"),
+                                      message: HubLanguage.text("Quit the game? Saves are not touched."),
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: HubLanguage.text("Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: HubLanguage.text("Exit game"), style: .destructive) { [weak self] _ in
+            self?.releaseAllInputs()
+            _ = ZHost.engine.exitGame()
+        })
+        host.present(alert, animated: true)
+    }
 
 
     // MARK: - The guide (#W270)
@@ -2722,7 +2898,8 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         }
         mouseLayer.onScroll = { [weak self] steps in
             guard let self, self.mouseMode, !self.controlsHidden else { return }
-            NSLog("[ZControl] mouse wheel steps=%d believed=%d (host owns the wheel)", steps, believedButton)
+            _ = ZHost.engine.sendMouseWheel(Int32(120 * steps))
+            NSLog("[ZControl] mouse wheel steps=%d believed=%d", steps, believedButton)
             NSLog("[ZControl] mouse scroll steps=%d", steps)
         }
         mouseLayer.onMove = { [weak self] point in
@@ -2740,11 +2917,16 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         guard fit > 0 else { return }
         let delta = CGPoint(x: point.x - lastMousePoint.x, y: point.y - lastMousePoint.y)
         lastMousePoint = point
+        let before = cursorPoint
         cursorPoint.x = min(1, max(0, cursorPoint.x + delta.x * speed.scale / (size.width * fit)))
         cursorPoint.y = min(1, max(0, cursorPoint.y + delta.y * speed.scale / (size.height * fit)))
         layoutCursor()
         let (x, y) = cursorPixels()
-        NSLog("[ZControl] mouse move xy=(%d,%d) believed=%d (host owns the pointer)", x, y, believedButton)
+        // The host's pointer move is relative, so send the movement the cursor just made, in canvas pixels.
+        let dx = Int32(((cursorPoint.x - before.x) * (size.width - 1)).rounded())
+        let dy = Int32(((cursorPoint.y - before.y) * (size.height - 1)).rounded())
+        if dx != 0 || dy != 0 { _ = ZHost.engine.sendMouseMove(dx, dy) }
+        NSLog("[ZControl] mouse move xy=(%d,%d) delta=(%d,%d) believed=%d", x, y, dx, dy, believedButton)
         // The slide evidence: the finger delta and the cursor delta it produced, in the same units (normalised cursor
         // space), so "cursor moved ≈ finger moved × speed" can be checked without guessing.
         if ZControlOverlay.perfTrace {
@@ -2764,19 +2946,33 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
         addSubview(cursor)
     }
 
+    private func toggleMouseMode() {
+        applyMouseMode(!mouseMode)
+        UIAccessibility.post(notification: .announcement,
+                             argument: HubLanguage.text(mouseMode ? "Mouse mode on" : "Mouse mode off"))
+    }
+
     /// The pointer's speed step, saved; the button in the tools group walks the three steps.
+    private func cycleSpeed() {
+        speed = speed.next
+        defaults.set(speed.rawValue, forKey: "zcontrol.speed")
+        UIAccessibility.post(notification: .announcement, argument: speed.title)
+    }
+
     private func applyMouseMode(_ on: Bool) {
         mouseMode = on
         defaults.set(on, forKey: mouseKey)
         mouseLayer.isHidden = !on || controlsHidden
         cursor.isHidden = !on || controlsHidden
         layoutCursor()
+        // Tell the host: it may hide its own virtual controls and show the game cursor while we drive the pointer.
+        let code = ZHost.engine.setCursorMode(on)
+        if code < 0 { NSLog("[ZControl] cursor mode failed code=%d", code) }
     }
 
-    /// The engine's canvas in pixels: the pointer's coordinate space (#W1173). A host that has no canvas keeps a
-    /// 1x1 space, which the callers clamp anyway.
+    /// The coordinate space the pointer deltas are expressed in (#W1173). The host contract has no canvas probe, so the
+    /// overlay's own pixels are used: the game fills the screen, and a relative move only needs a consistent scale.
     private func canvas() -> CGSize {
-        // No engine canvas any more: the overlay's own pixels are the only space left (mouse mode is disabled anyway).
         let scale = window?.screen.scale ?? UIScreen.main.scale
         return CGSize(width: max(1, bounds.width * scale), height: max(1, bounds.height * scale))
     }
@@ -2809,9 +3005,13 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
 
 
     @objc private func releaseAllInputs() {
-        // Nothing is held by this layer any more: the host owns the pointer and the keys. Kept because it is the
-        // resign-active hook, and an input capability would have to be released here again.
-        NSLog("[ZControl] release inputs: none held")
+        // A synthesised click is press-then-release; if the app resigns between the two, release it here so the game is
+        // not left with a held button (#W1161 1). Keys are always sent as a pair, so nothing else can stay down.
+        if believedButton >= 0 {
+            _ = ZHost.engine.sendMouseButton(believedButton, pressed: false)
+            NSLog("[ZControl] release inputs button=%d", believedButton)
+            believedButton = -1
+        }
     }
 
     // MARK: - Character keyboard (kept; opened from the panel's Keyboard button)
@@ -2860,7 +3060,7 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
     }
 
     @objc private func toolbarKey(_ sender: UIButton) {
-        unavailable("Key input")
+        tapKey(Int32(sender.tag))
     }
 
     /// Fn swaps the toolbar row for F1–F12 and back.
@@ -3164,9 +3364,9 @@ extension ZControlOverlay {
         return false
     }
 
-    /// One press-and-release of a virtual key. The host owns the keyboard now, so this only reports the tap.
+    /// One press-and-release of a virtual key.
     fileprivate func sendKeyCode(_ code: Int32) {
-        unavailable("Key input")
+        tapKey(code)
     }
 }
 /// Records every touch at the window level without ever recognizing: `state = .failed` means it consumes nothing, so the

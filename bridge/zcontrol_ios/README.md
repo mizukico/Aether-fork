@@ -9,8 +9,8 @@ Godot lives here.
 | File | Lines | What it does |
 |---|---:|---|
 | `ZControlOverlayHost.mm` | 82 | Owns the passthrough container on the Godot view; implements `zc_ios_install_overlay` / `zc_ios_set_overlay_visible`; calls the Swift install entry |
-| `AetherHostBridge.m` | 76 | Strong definitions of the fourteen C functions in `AetherHostBridge.h` (+ the two extras), each forwarded to its owner |
-| `AetherHostBridge.h` | 60 | **Verbatim copy** of `control/AetherHostBridge.h` — the frontend's contract; do not edit here |
+| `AetherHostBridge.m` | 68 | Strong definitions of the twelve contract functions in `AetherHostBridge.h` (+ the two extras), each forwarded to its owner |
+| `AetherHostBridge.h` | 56 | **Verbatim copy** of `control/AetherHostBridge.h` — the frontend's contract; do not edit here |
 | `AetherHostBridgeExt.h` | 24 | `aether_host_set_overlay_visible` / `aether_host_overlay_installed` |
 | `AetherZControl-Bridging-Header.h` | 9 | Lets swiftc see the C contract (`-import-objc-header`) |
 | `ZControlAetherBridge.swift` | 95 | Host-side Swift: owning view controller (responder chain, presenter only), `ZHost.delegate`, `CADisplayLink` → `overlay.tick()`, `setVisible` |
@@ -23,11 +23,11 @@ Godot lives here.
 
 | File | Lines | sha256 (first 12) |
 |---|---:|---|
-| `ZControl.swift` | 3186 | `280C14323746` |
+| `ZControl.swift` | 3386 | `45308DDC7306` |
 | `ZControlMetrics.swift` | 431 | `5BFF941EEEA2` |
 | `ZControlSupport.swift` | 35 | `78CFA938EEC6` |
-| `ZEngineHost.swift` | 54 | `FAD0D9C5AA99` |
-| `ZEngineHostAether.swift` | 41 | `D00B133AADD0` |
+| `ZEngineHost.swift` | 84 | `70B851E3366C` |
+| `ZEngineHostAether.swift` | 87 | `21560F71634D` |
 | `ZGuide.swift` | 1166 | `50EA4A89750C` |
 | `ZLogFiles.swift` | 258 | `F20C617AA638` |
 | `ZMainThreadWatchdog.swift` | 255 | `A5F5910FC1B0` |
@@ -51,7 +51,7 @@ GDScript main.gd
                       └─ ZControlOverlay(host:session:) + CADisplayLink → tick()
 ```
 
-The four capabilities come back down as C functions:
+The twelve contract functions come back down as C functions (`install_overlay` is the odd one out: the host calls it):
 
 | Swift (`ZEngineHostAether`) | `AetherHostBridge.h` | Owner |
 |---|---|---|
@@ -59,15 +59,14 @@ The four capabilities come back down as C functions:
 | `openHostModifier` | `aether_host_open_modifier` | `zcontrol_host.cpp` → `call_deferred("_zcontrol_open_modifier")` |
 | `openHostVirtualControls` | `aether_host_open_virtual_controls` | → `call_deferred("_zcontrol_open_virtual_controls")` |
 | `isModifierAvailable` | `aether_host_modifier_available` | mirror of `has_modifier` in `_sync_game_virtual_controls()` |
-| `exitGame` | `aether_host_exit_game` | `zcontrol_host.cpp` → `call_deferred("_zcontrol_exit_game")` → `main.gd` `_exit_game_for_go_back()` |
+| `exitGame` | `aether_host_exit_game` | `call_deferred("_zcontrol_exit_game")` → `main.gd` `_exit_game_for_go_back()` |
 | `fastForward(on)` | `aether_host_fast_forward` | `call_deferred("_zcontrol_fast_forward")` → `player.send_key_event(on, 0x11, 0, 0)` |
-| `fastForwardState` | `aether_host_fast_forward_state` | atomic mirror; reset by `_return_to_library_after_runtime_exit()` |
-| `sendKey(vk:pressed:)` | `aether_host_send_key` | → `_zcontrol_input_key` → `main.gd` `_on_game_virtual_key_event` (`:20288`) |
-| `sendMouseButton(_:pressed:)` | `aether_host_send_mouse_button` | → `_on_game_virtual_pointer_button` (`:20353`) |
-| `sendMouseMove(dx:dy:)` | `aether_host_send_mouse_move` | → `_on_game_virtual_pointer_move` (`:20335`) at the virtual cursor |
-| `sendMouseWheel(_:)` | `aether_host_send_mouse_wheel` | → `_on_game_virtual_pointer_scroll` (`:20381`), ±1 per notch |
-| `setCursorMode(_:)` | `aether_host_set_cursor_mode` | re-centres the virtual cursor; Aether's own cursor is only drawn while its pad panel is open |
-| `cursorPosition()` | `aether_host_cursor_position` | read-only mirror for drawing the overlay's own cursor |
+| `sendKey(vk:pressed:)` | `aether_host_send_key` | → `_zcontrol_input_key` → `main.gd` `_on_game_virtual_key_event` |
+| `sendMouseButton(_:pressed:)` | `aether_host_send_mouse_button` | → `_on_game_virtual_pointer_button`, at the virtual cursor |
+| `sendMouseMove(dx:dy:)` | `aether_host_send_mouse_move` | → `_on_game_virtual_pointer_move`; device pixels converted by `_zcontrol_move_factor()` |
+| `sendMouseWheel(_:)` | `aether_host_send_mouse_wheel` | → `_on_game_virtual_pointer_scroll`; ±120 per notch, passed through |
+| `setCursorMode(_:)` | `aether_host_set_cursor_mode` | re-centres the virtual cursor when the mode turns on |
+| (host → overlay) | `aether_host_install_overlay` | called by `ZControlHost` once the Godot view exists |
 
 ## Rules this side keeps
 

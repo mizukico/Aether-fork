@@ -15,6 +15,8 @@ final class ZEngineHostAether: ZEngineHost {
         return code
     }
 
+    // MARK: - Shell
+
     func setPresentHold(_ on: Bool) -> Int32 {
         let code = aether_host_set_present_hold(on ? 1 : 0)
         NSLog("[ZControl] aether host op=setPresentHold on=%d code=%d", on ? 1 : 0, code)
@@ -37,5 +39,49 @@ final class ZEngineHostAether: ZEngineHost {
         let available = aether_host_modifier_available() != 0
         NSLog("[ZControl] aether host op=isModifierAvailable available=%d", available ? 1 : 0)
         return available
+    }
+
+    // MARK: - Input
+
+    func sendKey(_ vk: Int32, pressed: Bool) -> Int32 {
+        let code = aether_host_send_key(vk, pressed ? 1 : 0)
+        NSLog("[ZControl] aether host op=sendKey vk=%d pressed=%d code=%d", vk, pressed ? 1 : 0, code)
+        return code
+    }
+
+    func sendMouseButton(_ button: Int32, pressed: Bool) -> Int32 {
+        let code = aether_host_send_mouse_button(button, pressed ? 1 : 0)
+        NSLog("[ZControl] aether host op=sendMouseButton button=%d pressed=%d code=%d", button, pressed ? 1 : 0, code)
+        return code
+    }
+
+    func sendMouseMove(_ dx: Int32, _ dy: Int32) -> Int32 {
+        let code = aether_host_send_mouse_move(dx, dy)
+        NSLog("[ZControl] aether host op=sendMouseMove dx=%d dy=%d code=%d", dx, dy, code)
+        return code
+    }
+
+    func sendMouseWheel(_ delta: Int32) -> Int32 {
+        let code = aether_host_send_mouse_wheel(delta)
+        NSLog("[ZControl] aether host op=sendMouseWheel delta=%d code=%d", delta, code)
+        return code
+    }
+
+    func setCursorMode(_ on: Bool) -> Int32 {
+        let code = aether_host_set_cursor_mode(on ? 1 : 0)
+        NSLog("[ZControl] aether host op=setCursorMode on=%d code=%d", on ? 1 : 0, code)
+        return code
+    }
+
+    func exitGame() -> Int32 {
+        let code = aether_host_exit_game()
+        NSLog("[ZControl] aether host op=exitGame code=%d", code)
+        return code
+    }
+
+    func fastForward(_ on: Bool) -> Int32 {
+        let code = aether_host_fast_forward(on ? 1 : 0)
+        NSLog("[ZControl] aether host op=fastForward on=%d code=%d", on ? 1 : 0, code)
+        return code
     }
 }
