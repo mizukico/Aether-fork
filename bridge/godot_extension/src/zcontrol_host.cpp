@@ -1,6 +1,5 @@
 #include "zcontrol_host_api.h"
 
-#include <godot_cpp/classes/class_db.hpp>
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/window.hpp>
