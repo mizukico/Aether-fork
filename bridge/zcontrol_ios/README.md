@@ -13,7 +13,7 @@ Godot lives here.
 | `AetherHostBridge.h` | 31 | **Verbatim copy** of `control/AetherHostBridge.h` — the frontend's contract; do not edit here |
 | `AetherHostBridgeExt.h` | 24 | `aether_host_set_overlay_visible` / `aether_host_overlay_installed` |
 | `AetherZControl-Bridging-Header.h` | 9 | Lets swiftc see the C contract (`-import-objc-header`) |
-| `ZControlAetherBridge.swift` | 85 | Host-side Swift: child view controller, `ZHost.delegate`, `CADisplayLink` → `overlay.tick()`, `setVisible` |
+| `ZControlAetherBridge.swift` | 95 | Host-side Swift: owning view controller (responder chain, presenter only), `ZHost.delegate`, `CADisplayLink` → `overlay.tick()`, `setVisible` |
 | `zcontrol_ios_bridge.h` | 28 | C surface between `zcontrol_host.cpp` and the two `.mm` files |
 | `swift/*.swift` | 5689 | **Copies** of the ten control-layer Swift files, so the fork builds without an outside checkout |
 
@@ -46,7 +46,7 @@ GDScript main.gd
                  ├─ DisplayServer::window_get_native_handle(WINDOW_VIEW)  → UIView
                  ├─ ZControlContainerView (hitTest: nil unless the overlay claims it)
                  └─ [ZControlAetherBridge installInContainer:]  (Swift)
-                      ├─ child UIViewController on the Godot root controller
+                      ├─ owningViewController(of: container) — presenter only, no containment
                       ├─ ZHost.delegate = ZEngineHostAether()
                       └─ ZControlOverlay(host:session:) + CADisplayLink → tick()
 ```
