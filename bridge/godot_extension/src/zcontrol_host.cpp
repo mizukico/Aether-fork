@@ -40,6 +40,7 @@ class ZControlHost : public Node {
     std::atomic<bool> present_hold_{false};
     std::atomic<bool> modifier_available_{false};
     std::atomic<bool> host_ready_{false};
+    std::atomic<bool> fast_forward_{false};
     std::atomic<int32_t> open_result_{0};
 
     bool installed_ = false;
@@ -57,6 +58,7 @@ protected:
         ClassDB::bind_method(D_METHOD("open_host_virtual_controls"), &ZControlHost::open_host_virtual_controls);
         ClassDB::bind_method(D_METHOD("take_open_result"), &ZControlHost::take_open_result);
         ClassDB::bind_method(D_METHOD("report_open_result", "code"), &ZControlHost::report_open_result);
+        ClassDB::bind_method(D_METHOD("reset_fast_forward"), &ZControlHost::reset_fast_forward);
     }
 
     void _notification(int p_what) {
@@ -124,6 +126,34 @@ public:
     int32_t take_open_result() { return open_result_.exchange(0); }
 
     void report_open_result(int32_t code) { open_result_.store(code); }
+
+    /// Leaves the game for the library. The overlay has to be gone from the
+    /// picture first, so the hold is released before the request is queued.
+    int32_t exit_game() {
+        if (main_ == nullptr) return -1;
+        present_hold_.store(false);
+        fast_forward_.store(false);
+        main_->call_deferred(StringName("_zcontrol_exit_game"));
+        return 0;
+    }
+
+    /// Holds / releases the runtime's skip key. `host_ready_` is the synchronous
+    /// mirror of `_can_forward_game_input()`, so a key is never injected while
+    /// Aether is loading, showing a modal, or has no game running.
+    int32_t fast_forward(bool on) {
+        if (main_ == nullptr) return -1;
+        if (!host_ready_.load()) return -2;
+        if (fast_forward_.load() == on) return 0;  // idempotent
+        fast_forward_.store(on);
+        main_->call_deferred(StringName("_zcontrol_fast_forward"), on);
+        return 0;
+    }
+
+    bool fast_forward_state() const { return fast_forward_.load(); }
+
+    /// Clears the cached state when a game returns to the library, so the next
+    /// game does not start with the button reading "fast-forwarding".
+    void reset_fast_forward() { fast_forward_.store(false); }
 
 private:
     void TryInstallOverlay() {
@@ -203,6 +233,23 @@ int zcontrol_host_take_result(void) {
     godot::ZControlHost *host = godot::ZControlHost::g_instance;
     if (host == nullptr) return 0;
     return host->take_open_result();
+}
+
+int zcontrol_host_exit_game(void) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->exit_game();
+}
+
+int zcontrol_host_fast_forward(int on) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->fast_forward(on != 0);
+}
+
+int zcontrol_host_fast_forward_state(void) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    return (host != nullptr && host->fast_forward_state()) ? 1 : 0;
 }
 
 unsigned long long zcontrol_host_godot_view(void) {

@@ -9,8 +9,8 @@ Godot lives here.
 | File | Lines | What it does |
 |---|---:|---|
 | `ZControlOverlayHost.mm` | 82 | Owns the passthrough container on the Godot view; implements `zc_ios_install_overlay` / `zc_ios_set_overlay_visible`; calls the Swift install entry |
-| `AetherHostBridge.m` | 40 | Strong definitions of the five C functions in `AetherHostBridge.h` (+ the two extras), each forwarded to its owner |
-| `AetherHostBridge.h` | 31 | **Verbatim copy** of `control/AetherHostBridge.h` — the frontend's contract; do not edit here |
+| `AetherHostBridge.m` | 52 | Strong definitions of the eight C functions in `AetherHostBridge.h` (+ the two extras), each forwarded to its owner |
+| `AetherHostBridge.h` | 40 | **Verbatim copy** of `control/AetherHostBridge.h` — the frontend's contract; do not edit here |
 | `AetherHostBridgeExt.h` | 24 | `aether_host_set_overlay_visible` / `aether_host_overlay_installed` |
 | `AetherZControl-Bridging-Header.h` | 9 | Lets swiftc see the C contract (`-import-objc-header`) |
 | `ZControlAetherBridge.swift` | 95 | Host-side Swift: owning view controller (responder chain, presenter only), `ZHost.delegate`, `CADisplayLink` → `overlay.tick()`, `setVisible` |
@@ -59,6 +59,9 @@ The four capabilities come back down as C functions:
 | `openHostModifier` | `aether_host_open_modifier` | `zcontrol_host.cpp` → `call_deferred("_zcontrol_open_modifier")` |
 | `openHostVirtualControls` | `aether_host_open_virtual_controls` | → `call_deferred("_zcontrol_open_virtual_controls")` |
 | `isModifierAvailable` | `aether_host_modifier_available` | mirror of `has_modifier` in `_sync_game_virtual_controls()` |
+| `exitGame` | `aether_host_exit_game` | `zcontrol_host.cpp` → `call_deferred("_zcontrol_exit_game")` → `main.gd` `_exit_game_for_go_back()` |
+| `fastForward(on)` | `aether_host_fast_forward` | `call_deferred("_zcontrol_fast_forward")` → `player.send_key_event(on, 0x11, 0, 0)` |
+| `fastForwardState` | `aether_host_fast_forward_state` | atomic mirror; reset by `_return_to_library_after_runtime_exit()` |
 
 ## Rules this side keeps
 

@@ -14136,6 +14136,8 @@ func _return_to_library_after_runtime_exit() -> void:
             child.queue_free()
     _deactivate_game_text_input()
     _clear_game_input_capture()
+    if zcontrol_host != null:
+        zcontrol_host.reset_fast_forward()
     _finalize_active_game_session()
     game_running = false
     runtime_display_settings.end_game()
@@ -20228,6 +20230,23 @@ func _zcontrol_open_virtual_controls() -> void:
     game_virtual_controls.show_virtual_controls()
     if zcontrol_host != null:
         zcontrol_host.report_open_result(0)
+
+# AliceSoft's held skip key. The same VK the pad's Ctrl cap uses
+# (game_virtual_controls.gd:21) and the physical-keyboard path maps
+# (main.gd:19586), so the overlay sends exactly what the game already expects.
+const ZCONTROL_VK_CONTROL := 0x11
+
+func _zcontrol_exit_game() -> void:
+    var code: int = 0 if player != null else -1
+    _exit_game_for_go_back()
+    print("[zcontrol] exit game requested code=%d" % code)
+
+func _zcontrol_fast_forward(on: bool) -> void:
+    var code := -1
+    if player != null and _can_forward_game_input():
+        # unicode 0: key down/up only, never a text-input event.
+        code = int(player.send_key_event(on, ZCONTROL_VK_CONTROL, 0, 0))
+    print("[zcontrol] fast forward %s code=%d" % ["on" if on else "off", code])
 
 func _sync_game_virtual_controls() -> void:
     if game_virtual_controls == null:

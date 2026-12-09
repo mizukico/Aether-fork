@@ -26,6 +26,15 @@ int aether_host_open_virtual_controls(void);
 /// 1 = Aether has a modifier profile for the running game (xsystem4 / xsystem35), 0 = it has none.
 int aether_host_modifier_available(void);
 
+/// Leaves the game and returns to the library. 0 = the request was queued.
+int aether_host_exit_game(void);
+
+/// Holds (1) / releases (0) the runtime's skip key (Ctrl). 0 = ok.
+int aether_host_fast_forward(int on);
+
+/// 1 while the skip key is held.
+int aether_host_fast_forward_state(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -45,6 +45,19 @@ int zcontrol_host_take_result(void);
 /// provide one yet.
 unsigned long long zcontrol_host_godot_view(void);
 
+/// Asks the main node to leave the game for the library
+/// (`main.gd` `_exit_game_for_go_back`). Releases the presentation hold first.
+/// 0 = queued, -1 = not ready.
+int zcontrol_host_exit_game(void);
+
+/// Holds (1) / releases (0) the runtime's skip key (Ctrl). Idempotent: a repeat
+/// call with the same state sends nothing. 0 = ok, -2 = the game cannot take
+/// input right now, -1 = not ready.
+int zcontrol_host_fast_forward(int on);
+
+/// 1 while the skip key is held.
+int zcontrol_host_fast_forward_state(void);
+
 #ifdef __cplusplus
 }
 #endif

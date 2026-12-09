@@ -38,3 +38,15 @@ int aether_host_set_overlay_visible(int visible) {
 int aether_host_overlay_installed(void) {
     return zc_ios_overlay_installed();
 }
+
+int aether_host_exit_game(void) {
+    return zcontrol_host_exit_game();
+}
+
+int aether_host_fast_forward(int on) {
+    return zcontrol_host_fast_forward(on);
+}
+
+int aether_host_fast_forward_state(void) {
+    return zcontrol_host_fast_forward_state();
+}
