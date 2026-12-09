@@ -20248,6 +20248,78 @@ func _zcontrol_fast_forward(on: bool) -> void:
         code = int(player.send_key_event(on, ZCONTROL_VK_CONTROL, 0, 0))
     print("[zcontrol] fast forward %s code=%d" % ["on" if on else "off", code])
 
+# --- UIKit control layer's input forwarding -------------------------------
+# Each wrapper calls the very handler Aether's own pad is wired to (the four
+# `game_virtual_controls` signals connected above), so the engine receives the
+# same events its own virtual controls produce. `zcontrol_cursor` is the
+# authoritative virtual pointer: Aether's own cursor only becomes visible while
+# its pad panel is open (game_virtual_controls.gd:1367-1372), so the overlay
+# draws its own from these coordinates.
+
+var zcontrol_cursor := Vector2.ZERO
+var zcontrol_cursor_ready := false
+var zcontrol_cursor_mode := false
+var zcontrol_input_log_msec := {}
+
+func _zcontrol_cursor_point() -> Vector2:
+    if not zcontrol_cursor_ready:
+        zcontrol_cursor = get_viewport_rect().size * 0.5
+        zcontrol_cursor_ready = true
+        _zcontrol_push_cursor()
+    return zcontrol_cursor
+
+func _zcontrol_push_cursor() -> void:
+    if zcontrol_host != null:
+        zcontrol_host.set_cursor_position(int(zcontrol_cursor.x), int(zcontrol_cursor.y))
+
+func _zcontrol_input_log(op: String, line: String) -> void:
+    var now := Time.get_ticks_msec()
+    if now - int(zcontrol_input_log_msec.get(op, 0)) < 1000:
+        return
+    zcontrol_input_log_msec[op] = now
+    print(line)
+
+func _zcontrol_input_key(vk: int, pressed: bool) -> void:
+    if not _can_forward_game_input():
+        _zcontrol_input_log("key", "[zcontrol] input rejected reason=not-forwardable op=key vk=%d" % vk)
+        return
+    _on_game_virtual_key_event(pressed, vk, 0)
+    _zcontrol_input_log("key", "[zcontrol] input op=key vk=%d pressed=%d code=0" % [vk, int(pressed)])
+
+func _zcontrol_input_button(button: int, pressed: bool) -> void:
+    if not _can_forward_game_input():
+        _zcontrol_input_log("button", "[zcontrol] input rejected reason=not-forwardable op=mouse_button button=%d" % button)
+        return
+    _on_game_virtual_pointer_button(pressed, button, 0, _zcontrol_cursor_point())
+    _zcontrol_input_log("button", "[zcontrol] input op=mouse_button button=%d pressed=%d code=0" % [button, int(pressed)])
+
+func _zcontrol_input_move(dx: int, dy: int) -> void:
+    if not _can_forward_game_input():
+        _zcontrol_input_log("move", "[zcontrol] input rejected reason=not-forwardable op=mouse_move dx=%d dy=%d" % [dx, dy])
+        return
+    var limit := get_viewport_rect().size
+    var next := _zcontrol_cursor_point() + Vector2(dx, dy)
+    zcontrol_cursor = Vector2(clampf(next.x, 0.0, limit.x), clampf(next.y, 0.0, limit.y))
+    _zcontrol_push_cursor()
+    _on_game_virtual_pointer_move(zcontrol_cursor, Vector2(dx, dy))
+    _zcontrol_input_log("move", "[zcontrol] input op=mouse_move dx=%d dy=%d at=(%d,%d) code=0"
+        % [dx, dy, int(zcontrol_cursor.x), int(zcontrol_cursor.y)])
+
+func _zcontrol_input_wheel(delta: int) -> void:
+    if not _can_forward_game_input():
+        _zcontrol_input_log("wheel", "[zcontrol] input rejected reason=not-forwardable op=wheel delta=%d" % delta)
+        return
+    _on_game_virtual_pointer_scroll(float(delta), _zcontrol_cursor_point())
+    _zcontrol_input_log("wheel", "[zcontrol] input op=wheel delta=%d code=0" % delta)
+
+func _zcontrol_cursor_mode(on: bool) -> void:
+    zcontrol_cursor_mode = on
+    if on:
+        zcontrol_cursor = get_viewport_rect().size * 0.5
+        zcontrol_cursor_ready = true
+        _zcontrol_push_cursor()
+    _zcontrol_input_log("cursor", "[zcontrol] input op=cursor_mode on=%d code=0" % int(on))
+
 func _sync_game_virtual_controls() -> void:
     if game_virtual_controls == null:
         return

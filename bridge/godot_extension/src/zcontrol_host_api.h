@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 // Plain-C surface of the Godot-side control host.
 //
 // `zcontrol_host.cpp` owns the `ZControlHost` node and the state the UIKit
@@ -57,6 +59,18 @@ int zcontrol_host_fast_forward(int on);
 
 /// 1 while the skip key is held.
 int zcontrol_host_fast_forward_state(void);
+
+/// The input forwarders. Each queues the same handler Aether's own virtual pad
+/// uses (see main.gd `_on_game_virtual_*`), never a parallel lower-level path.
+/// 0 = queued, -1 = not ready, -2 = the game cannot take input right now.
+int zcontrol_host_send_key(int vk, int pressed);
+int zcontrol_host_send_mouse_button(int button, int pressed);
+int zcontrol_host_send_mouse_move(int dx, int dy);
+int zcontrol_host_send_mouse_wheel(int delta);
+int zcontrol_host_set_cursor_mode(int on);
+
+/// The virtual cursor in viewport points. 0 = ok, -1 = not ready.
+int zcontrol_host_cursor_position(int32_t *out_x, int32_t *out_y);
 
 #ifdef __cplusplus
 }

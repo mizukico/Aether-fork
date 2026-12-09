@@ -50,3 +50,27 @@ int aether_host_fast_forward(int on) {
 int aether_host_fast_forward_state(void) {
     return zcontrol_host_fast_forward_state();
 }
+
+int aether_host_send_key(int vk, int pressed) {
+    return zcontrol_host_send_key(vk, pressed);
+}
+
+int aether_host_send_mouse_button(int button, int pressed) {
+    return zcontrol_host_send_mouse_button(button, pressed);
+}
+
+int aether_host_send_mouse_move(int dx, int dy) {
+    return zcontrol_host_send_mouse_move(dx, dy);
+}
+
+int aether_host_send_mouse_wheel(int delta) {
+    return zcontrol_host_send_mouse_wheel(delta);
+}
+
+int aether_host_set_cursor_mode(int on) {
+    return zcontrol_host_set_cursor_mode(on);
+}
+
+int aether_host_cursor_position(int *out_x, int *out_y) {
+    return zcontrol_host_cursor_position(out_x, out_y);
+}

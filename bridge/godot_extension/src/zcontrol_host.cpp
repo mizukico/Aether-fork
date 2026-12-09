@@ -41,6 +41,9 @@ class ZControlHost : public Node {
     std::atomic<bool> modifier_available_{false};
     std::atomic<bool> host_ready_{false};
     std::atomic<bool> fast_forward_{false};
+    std::atomic<bool> cursor_mode_{false};
+    std::atomic<int32_t> cursor_x_{0};
+    std::atomic<int32_t> cursor_y_{0};
     std::atomic<int32_t> open_result_{0};
 
     bool installed_ = false;
@@ -59,6 +62,7 @@ protected:
         ClassDB::bind_method(D_METHOD("take_open_result"), &ZControlHost::take_open_result);
         ClassDB::bind_method(D_METHOD("report_open_result", "code"), &ZControlHost::report_open_result);
         ClassDB::bind_method(D_METHOD("reset_fast_forward"), &ZControlHost::reset_fast_forward);
+        ClassDB::bind_method(D_METHOD("set_cursor_position", "x", "y"), &ZControlHost::set_cursor_position);
     }
 
     void _notification(int p_what) {
@@ -155,6 +159,59 @@ public:
     /// game does not start with the button reading "fast-forwarding".
     void reset_fast_forward() { fast_forward_.store(false); }
 
+    // --- input forwarders -------------------------------------------------
+    // Every one of these queues the same handler Aether's own virtual pad is
+    // wired to (main.gd `_on_game_virtual_*`), so the engine sees exactly the
+    // events its own controls would send. Nothing here reaches into the
+    // engine's input ABI directly.
+
+    int32_t send_key(int32_t vk, bool pressed) {
+        if (main_ == nullptr) return -1;
+        if (!host_ready_.load()) return -2;
+        main_->call_deferred(StringName("_zcontrol_input_key"), vk, pressed);
+        return 0;
+    }
+
+    int32_t send_mouse_button(int32_t button, bool pressed) {
+        if (main_ == nullptr) return -1;
+        if (!host_ready_.load()) return -2;
+        main_->call_deferred(StringName("_zcontrol_input_button"), button, pressed);
+        return 0;
+    }
+
+    int32_t send_mouse_move(int32_t dx, int32_t dy) {
+        if (main_ == nullptr) return -1;
+        if (!host_ready_.load()) return -2;
+        main_->call_deferred(StringName("_zcontrol_input_move"), dx, dy);
+        return 0;
+    }
+
+    int32_t send_mouse_wheel(int32_t delta) {
+        if (main_ == nullptr) return -1;
+        if (!host_ready_.load()) return -2;
+        main_->call_deferred(StringName("_zcontrol_input_wheel"), delta);
+        return 0;
+    }
+
+    int32_t set_cursor_mode(bool on) {
+        if (main_ == nullptr) return -1;
+        cursor_mode_.store(on);
+        main_->call_deferred(StringName("_zcontrol_cursor_mode"), on);
+        return 0;
+    }
+
+    /// Mirrored from GDScript after every cursor move; the only way the UIKit
+    /// side can draw its cursor exactly where the game will get the click.
+    void set_cursor_position(int32_t x, int32_t y) {
+        cursor_x_.store(x);
+        cursor_y_.store(y);
+    }
+
+    void cursor_position(int32_t *out_x, int32_t *out_y) const {
+        if (out_x != nullptr) *out_x = cursor_x_.load();
+        if (out_y != nullptr) *out_y = cursor_y_.load();
+    }
+
 private:
     void TryInstallOverlay() {
 #if defined(__APPLE__) && TARGET_OS_IPHONE
@@ -250,6 +307,43 @@ int zcontrol_host_fast_forward(int on) {
 int zcontrol_host_fast_forward_state(void) {
     godot::ZControlHost *host = godot::ZControlHost::g_instance;
     return (host != nullptr && host->fast_forward_state()) ? 1 : 0;
+}
+
+int zcontrol_host_send_key(int vk, int pressed) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->send_key(vk, pressed != 0);
+}
+
+int zcontrol_host_send_mouse_button(int button, int pressed) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->send_mouse_button(button, pressed != 0);
+}
+
+int zcontrol_host_send_mouse_move(int dx, int dy) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->send_mouse_move(dx, dy);
+}
+
+int zcontrol_host_send_mouse_wheel(int delta) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->send_mouse_wheel(delta);
+}
+
+int zcontrol_host_set_cursor_mode(int on) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    return host->set_cursor_mode(on != 0);
+}
+
+int zcontrol_host_cursor_position(int32_t *out_x, int32_t *out_y) {
+    godot::ZControlHost *host = godot::ZControlHost::g_instance;
+    if (host == nullptr) return -1;
+    host->cursor_position(out_x, out_y);
+    return 0;
 }
 
 unsigned long long zcontrol_host_godot_view(void) {
