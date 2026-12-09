@@ -8,6 +8,12 @@ on:
     paths-ignore:
       - 'doc/**'
   workflow_dispatch:
+    inputs:
+      package_ipa:
+        description: Package and upload the unsigned IPA (false = compile-only check)
+        required: false
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       release_version:
@@ -93,6 +99,10 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       GODOT_RELEASE: 4.7.2-stable
       GODOT_TEMPLATE_VERSION: 4.7.2.stable
+      # A dispatch may ask for a compile-only check: the CMake/Swift build runs, packaging
+      # and artifact uploads do not. Empty on push / pull_request / workflow_call runs,
+      # which always take the packaging path.
+      PACKAGE_IPA: "${{ format('{0}', inputs.package_ipa) == 'false' && 'false' || 'true' }}"
 
     steps:
       - name: Verify Xcode 27.1 toolchain
@@ -314,7 +324,12 @@ jobs:
           chmod +x ./build.sh
           export CMAKE_C_COMPILER_LAUNCHER=ccache
           export CMAKE_CXX_COMPILER_LAUNCHER=ccache
-          ./build.sh ios release --jobs=4 --package-ipa 2>&1 | tee "${RUNNER_TEMP}/ios-release-build.log"
+          if [ "${PACKAGE_IPA}" = "false" ]; then
+            echo "compile-only dispatch: building iOS release without packaging"
+            ./build.sh ios release --jobs=4 2>&1 | tee "${RUNNER_TEMP}/ios-release-build.log"
+          else
+            ./build.sh ios release --jobs=4 --package-ipa 2>&1 | tee "${RUNNER_TEMP}/ios-release-build.log"
+          fi
           grep -Fx 'AETHERKIRI_ENABLE_RFVP:BOOL=ON' out/ios/release/CMakeCache.txt
           test -s out/ios/release/bridge/rfvp_runtime/libaether_rfvp_runtime.a
           grep -Fq -- '-DAETHERKIRI_WITH_NATIVE_HOST=1' \
@@ -331,7 +346,7 @@ jobs:
           fi
 
       - name: Package App Store IPA
-        if: env.IOS_APP_STORE_SIGNING == '1'
+        if: env.IOS_APP_STORE_SIGNING == '1' && env.PACKAGE_IPA != 'false'
         env:
           IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
           IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
@@ -344,6 +359,7 @@ jobs:
             out/godot/ios/release
 
       - name: Verify iOS Release ABI surface
+        if: env.PACKAGE_IPA != 'false'
         run: |
           set -euo pipefail
           release_binary="${RUNNER_TEMP}/Aether-release"
@@ -401,6 +417,7 @@ jobs:
           python3 .github/scripts/clean-apple-build-intermediates.py ios-release
 
       - name: Build iOS Debug
+        if: env.PACKAGE_IPA != 'false'
         run: |
           set -euo pipefail
           chmod +x ./build.sh
@@ -417,6 +434,7 @@ jobs:
           fi
 
       - name: Verify exported Xcode project and IPA
+        if: env.PACKAGE_IPA != 'false'
         run: |
           set -euo pipefail
           for build_type in release debug; do
@@ -436,7 +454,7 @@ jobs:
           done
 
       - name: Upload Release Unsigned IPA
-        if: success()
+        if: success() && env.PACKAGE_IPA != 'false'
         uses: actions/upload-artifact@v7
         with:
           name: ios-release-unsigned-ipa
@@ -444,7 +462,7 @@ jobs:
           retention-days: 7
 
       - name: Upload App Store IPA
-        if: success() && env.IOS_APP_STORE_SIGNING == '1'
+        if: success() && env.IOS_APP_STORE_SIGNING == '1' && env.PACKAGE_IPA != 'false'
         uses: actions/upload-artifact@v7
         with:
           name: ios-release-app-store-ipa
