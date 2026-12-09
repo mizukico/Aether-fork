@@ -3183,6 +3183,7 @@ var detail_view: Control
 var detail_scroll: ScrollContainer
 var game_view: Control
 var game_virtual_controls
+var zcontrol_host = null
 var game_virtual_input_mode := GameVirtualControls.INPUT_MODE_MOUSE
 var game_virtual_menu_enabled := true
 var picture_in_picture_enabled := true
@@ -3996,6 +3997,15 @@ func _build_ui() -> void:
     game_virtual_controls.input_mode_changed.connect(
         _on_game_virtual_input_mode_changed
     )
+
+    # The UIKit control layer's host: presentation hold, the two pages, and
+    # the modifier's availability. It installs itself on iOS once the Godot
+    # view exists (see bridge/godot_extension/src/zcontrol_host.cpp).
+    if ClassDB.class_exists("ZControlHost"):
+        zcontrol_host = ClassDB.instantiate("ZControlHost")
+        zcontrol_host.name = "ZControlHost"
+        add_child(zcontrol_host)
+        zcontrol_host.set_main(self)
 
     _build_video_view()
 
@@ -17651,6 +17661,10 @@ func _process(delta: float) -> void:
         if delay != OS.low_processor_usage_mode_sleep_usec:
             OS.low_processor_usage_mode_sleep_usec = delay
     _process_active_game_session(delta)
+    # Mirror "the game can take input right now" for the UIKit overlay, so its
+    # two host buttons can answer synchronously instead of no-oping.
+    if zcontrol_host != null:
+        zcontrol_host.set_host_ready(_can_forward_game_input())
     if not game_running:
         if is_instance_valid(wa2_audio_host) and wa2_audio_host.runtime != null:
             _stop_wa2_audio()
@@ -18974,6 +18988,11 @@ func _update_frame() -> void:
     if present_hold_frames > 0:
         present_hold_frames -= 1
         return
+    # The control layer's own hold: skip the new frame's presentation, keep
+    # ticking. A separate flag on purpose — _clear_game_input_capture() zeroes
+    # present_hold_frames, and opening Aether's modifier calls exactly that.
+    if zcontrol_host != null and zcontrol_host.present_hold_active():
+        return
     if player.has_method("set_frame_enhancement_target_size"):
         var enhancement_target := _frame_enhancement_target_size()
         player.set_frame_enhancement_target_size(
@@ -20186,12 +20205,38 @@ func _open_xsystem_modifier() -> void:
     dialog.add_child(modifier)
     modifier.setup(self)
 
+# --- UIKit control layer's two host entries -------------------------------
+# Each runs deferred on the Godot main thread (the C side calls
+# Object::call_deferred), re-checks the same gate the native entry uses, and
+# publishes its answer through ZControlHost.take_open_result() so the overlay
+# can tell "opened" from "not possible" instead of silently doing nothing.
+
+func _zcontrol_open_modifier() -> void:
+    if not (game_running and XSystemTools.supports(active_runtime_kind) and _can_forward_game_input()):
+        if zcontrol_host != null:
+            zcontrol_host.report_open_result(-2)
+        return
+    _open_xsystem_modifier()
+    if zcontrol_host != null:
+        zcontrol_host.report_open_result(0)
+
+func _zcontrol_open_virtual_controls() -> void:
+    if game_virtual_controls == null or not game_virtual_controls.visible:
+        if zcontrol_host != null:
+            zcontrol_host.report_open_result(-2)
+        return
+    game_virtual_controls.show_virtual_controls()
+    if zcontrol_host != null:
+        zcontrol_host.report_open_result(0)
+
 func _sync_game_virtual_controls() -> void:
     if game_virtual_controls == null:
         return
     _apply_game_virtual_control_preferences()
     var has_modifier := game_running and XSystemTools.supports(active_runtime_kind)
     game_virtual_controls.set_modifier_available(has_modifier, XSystemTools.text(self, "修改器", "Modifier"))
+    if zcontrol_host != null:
+        zcontrol_host.set_modifier_available(has_modifier)
     game_virtual_controls.set_enabled(
         _should_enable_game_virtual_controls(
             _is_touch_platform() or has_modifier,

@@ -97,6 +97,7 @@ endif()
 
 set(AETHERKIRI_GODOT_SOURCES
     src/native_controls_overlay.cpp
+    src/zcontrol_host.cpp
     src/mobile_window.cpp
     src/app_icon.cpp
     src/aether_runtime_player.cpp
@@ -155,6 +156,18 @@ if(APPLE)
             src/ios_game_import.mm)
         set_source_files_properties(src/mobile_window_ios.mm src/ios_game_import.mm
             PROPERTIES LANGUAGE CXX COMPILE_FLAGS "-x objective-c++ -fobjc-arc")
+        # The control layer's UIKit host: the passthrough container plus the
+        # strong definitions of the five functions AetherHostBridge.h declares.
+        target_sources(aether_kiri_godot PRIVATE
+            ../zcontrol_ios/ZControlOverlayHost.mm
+            ../zcontrol_ios/AetherHostBridge.m)
+        set_source_files_properties(
+            ../zcontrol_ios/ZControlOverlayHost.mm
+            ../zcontrol_ios/AetherHostBridge.m
+            PROPERTIES LANGUAGE CXX COMPILE_FLAGS "-x objective-c++ -fobjc-arc")
+        target_include_directories(aether_kiri_godot PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/src"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../zcontrol_ios")
         target_link_libraries(aether_kiri_godot PRIVATE
             "-framework AVKit" "-framework AVFoundation" "-framework CoreMedia"
             "-framework CoreVideo" "-framework QuartzCore")
@@ -201,9 +214,25 @@ if(APPLE)
             src/apple_save_sync.swift
             src/apple_storekit.swift
             ../ios_game_import/GameImportStore.swift
-            ../ios_game_import/GameImportHost.swift)
+            ../ios_game_import/GameImportHost.swift
+            ../zcontrol_ios/swift/ZControl.swift
+            ../zcontrol_ios/swift/ZControlMetrics.swift
+            ../zcontrol_ios/swift/ZControlSupport.swift
+            ../zcontrol_ios/swift/ZEngineHost.swift
+            ../zcontrol_ios/swift/ZEngineHostAether.swift
+            ../zcontrol_ios/swift/ZGuide.swift
+            ../zcontrol_ios/swift/ZLogFiles.swift
+            ../zcontrol_ios/swift/ZMainThreadWatchdog.swift
+            ../zcontrol_ios/swift/ZPDFScroll.swift
+            ../zcontrol_ios/swift/ZRenderPause.swift
+            ../zcontrol_ios/ZControlAetherBridge.swift)
         set_property(TARGET aether_kiri_godot_swift PROPERTY
             Swift_LANGUAGE_VERSION 5)
+        # The control module has no Xcode target of its own, so its C contract
+        # (AetherHostBridge.h) reaches Swift through a bridging header.
+        target_compile_options(aether_kiri_godot_swift PRIVATE
+            "$<$<COMPILE_LANGUAGE:Swift>:-import-objc-header>"
+            "$<$<COMPILE_LANGUAGE:Swift>:${CMAKE_CURRENT_SOURCE_DIR}/../zcontrol_ios/AetherZControl-Bridging-Header.h>")
         add_dependencies(aether_kiri_godot aether_kiri_godot_swift)
     else()
         # Keep the macOS dylib itself free of Swift sources so CMake links it

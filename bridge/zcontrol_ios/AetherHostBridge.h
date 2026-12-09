@@ -1,0 +1,31 @@
+#pragma once
+
+// The only contract between this Swift control layer and the host application.
+//
+// The Godot side (engine bridge) implements these five functions; this module ships a weak fallback for each, so the
+// overlay builds and runs without Godot (every call then answers "not implemented" and the UI says so in one line).
+//
+// Ownership: the overlay is Swift/UIKit; this header is how it asks Aether to do the things only Aether can do.
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/// Hangs the control overlay above the Godot view. 0 = installed.
+int aether_host_install_overlay(void);
+
+/// Freezes (1) or resumes (0) the presentation of new frames. Simulation and audio keep running. 0 = ok.
+int aether_host_set_present_hold(int on);
+
+/// Opens Aether's own modifier page. 0 = it is on screen.
+int aether_host_open_modifier(void);
+
+/// Opens Aether's own virtual-controls page. 0 = it is on screen.
+int aether_host_open_virtual_controls(void);
+
+/// 1 = Aether has a modifier profile for the running game (xsystem4 / xsystem35), 0 = it has none.
+int aether_host_modifier_available(void);
+
+#ifdef __cplusplus
+}
+#endif

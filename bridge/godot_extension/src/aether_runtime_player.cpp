@@ -22,6 +22,7 @@ extern "C" void AetherInternalRegisterWa2Runtime(void);
 #include "tyrano_player.h"
 #endif
 #include "native_controls_overlay.h"
+#include "zcontrol_host.h"
 #include "mobile_window.h"
 #include "app_icon.h"
 #if defined(AETHERKIRI_HOST_RENPY)
@@ -14689,6 +14690,7 @@ void InitializeAetherRuntime(ModuleInitializationLevel level) {
     RegisterAetherTyranoPlayer();
 #endif
     RegisterAetherNativeControls();
+    RegisterZControlHost();
     RegisterAetherMobileWindow();
     RegisterAetherAppIcon();
 #if defined(AETHERKIRI_HOST_RENPY)
