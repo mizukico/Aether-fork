@@ -2416,7 +2416,7 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
             self.panel.isHidden = true
             self.panel.alpha = 1
             self.setGlass(self.panel, flat: false)
-            ZRenderPause.end()
+            ZRenderPause.end(reason: "panel")
             ZMainThreadWatchdog.shared.end()
         }
         updateProbe()

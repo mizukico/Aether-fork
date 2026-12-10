@@ -1,38 +1,34 @@
 import Foundation
 
-/// Freezes the presentation of new frames while a control surface is open (#W2008: `setPresentHold`).
+/// Freezes the engine's presentation for the two card pages, and only for them (#W2118).
 ///
-/// The user's call: with the real-time glass there is no way around the cost of compositing a translucent layer against a
-/// new game frame every tick, so the engine stops presenting while a menu is open. The engine keeps simulating; only the
-/// presented frame stops changing, and the menu keeps its live material the whole time.
+/// The user's call on 2026-12-10: a *control panel* that pauses the game defeats its purpose — you open it to look at the
+/// picture and drive the game. The modifier page and the gamepad page are different: you do not watch the game through
+/// them, so the engine keeps its last frame while one is open.
 ///
-/// Reference counted: the last surface to close resumes. The guide window never calls this — the game keeps running
-/// behind it. A host that cannot pause says so once and the menu still opens.
+/// Reference counted on the card path: two cards open at once resume only when the last one closes. The panel path does
+/// nothing and says so once, so a device log still shows why nothing was paused.
 enum ZRenderPause {
-    private static var depth = 0
+    private static var cardDepth = 0
+    private static var panelSkippedLogged = false
 
     static func begin(reason: String) {
-        depth += 1
-        guard depth == 1 else {
-            NSLog("[ZControl] render pause=1 surfaces=%d reason=%@", depth, reason)
+        if reason == "card" {
+            cardDepth += 1
+            if cardDepth == 1 { _ = ZHost.engine.setPresentHold(true) }
+            NSLog("[ZControl] render pause=1 surfaces=%d reason=card", cardDepth)
             return
         }
-        let code = ZHost.engine.setPresentHold(true)
-        if code < 0 {
-            NSLog("[ZControl] render pause failed code=%d", code)
-            depth = 0
-            return
+        if !panelSkippedLogged {
+            panelSkippedLogged = true
+            NSLog("[ZControl] render pause skipped reason=panel (user: no pause)")
         }
-        NSLog("[ZControl] render pause=1 surfaces=%d reason=%@", depth, reason)
     }
 
-    static func end() {
-        guard depth > 0 else { return }
-        depth -= 1
-        if depth == 0 {
-            let code = ZHost.engine.setPresentHold(false)
-            if code < 0 { NSLog("[ZControl] render pause failed code=%d", code) }
-        }
-        NSLog("[ZControl] render pause=0 surfaces=%d", depth)
+    static func end(reason: String) {
+        guard reason == "card", cardDepth > 0 else { return }
+        cardDepth -= 1
+        if cardDepth == 0 { _ = ZHost.engine.setPresentHold(false) }
+        NSLog("[ZControl] render pause=0 surfaces=%d reason=card", cardDepth)
     }
 }
