@@ -17,10 +17,17 @@ final class ZEngineHostAether: ZEngineHost {
 
     // MARK: - Shell
 
+    /// The user's call (2026-12-10): a control menu that pauses the game defeats its purpose, so the overlay no longer
+    /// freezes the presentation. The C function stays in `AetherHostBridge.h` for the day it is wanted again; the host
+    /// simply never hears from it. Logged once, not on every menu open.
+    private static var holdDisabledLogged = false
+
     func setPresentHold(_ on: Bool) -> Int32 {
-        let code = aether_host_set_present_hold(on ? 1 : 0)
-        NSLog("[ZControl] aether host op=setPresentHold on=%d code=%d", on ? 1 : 0, code)
-        return code
+        if !ZEngineHostAether.holdDisabledLogged {
+            ZEngineHostAether.holdDisabledLogged = true
+            NSLog("[ZControl] present hold disabled (user: no pause)")
+        }
+        return 0
     }
 
     func openHostModifier() -> Int32 {
