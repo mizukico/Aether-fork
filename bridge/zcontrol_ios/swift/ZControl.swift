@@ -2598,6 +2598,7 @@ final class ZControlOverlay: UIView, UIGestureRecognizerDelegate, UITextFieldDel
     /// line under the bar, never with a dead button (the user's rule for these two slots).
     private func openHostPage(_ page: ZHostPage) {
         collapseExpandedBeforePresenting("card")
+        NSLog("[ZControl] present pending page=%@ after=collapse", page.name)
         let started = CFAbsoluteTimeGetCurrent()
         let code: Int32
         switch page {
